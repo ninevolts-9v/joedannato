@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cinecamera">
-<meta name="claude:search" content="Cinecamera è un'app per filmare col telefono con effetti in diretta: cinque look da pellicola (luci colorate da giallo anni '70 alla Mario Bava, Eastman Color anni '50-'70 anche in copia sbiadita, pastelli alla Wes Anderson, videocamera MiniDV dei primi 2000, Super 8), scelta delle ottiche, zoom con due dita, ripresa in verticale o in orizzontale e salvataggio del video. Interfaccia scura da fotocamera con schede effetto a campioni di colore e cursore d'intensità. Simile a un'app di filtri vintage, VHS o pellicola.">
+<meta name="claude:search" content="Cinecamera è un'app per filmare col telefono con effetti in diretta: cinque look da pellicola (luci colorate e ombre profonde da giallo anni '60-'70 alla Mario Bava, Eastman Color anni '50-'70 anche in copia sbiadita, pastelli alla Wes Anderson, videocamera MiniDV dei primi 2000, Super 8), scelta delle ottiche, zoom con due dita, ripresa in verticale o in orizzontale e salvataggio del video. Interfaccia scura da fotocamera con schede effetto a campioni di colore e cursore d'intensità. Simile a un'app di filtri vintage, VHS o pellicola.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -180,17 +180,18 @@ h1{margin:0;font-size:24px;font-weight:800;font-stretch:125%;line-height:1.05;le
 {
 const $=s=>document.querySelector(s);
 const FX=[
- {id:'giallo',name:'Giallo ’70',sub:'Mario Bava · 2.35',ar:2.35,arl:'2.35',long:1280,sw:['#c8102e','#35c6e0','#0c0a1a','#d23a8c','#1f7a4a'],tg:[['gelp','Gelatine']]},
- {id:'eastman',name:'Eastman Color',sub:'Kodak anni ’50–’70 · 1.66',ar:1.66,arl:'1.66',long:1280,sw:['#c2502e','#6f7a3c','#9cc3d6','#e3b48f','#3b2a24'],tg:[['fade','Copia sbiadita']]},
- {id:'pastello',name:'Pastello',sub:'Wes Anderson · 1.85',ar:1.85,arl:'1.85',long:1280,sw:['#f2b5c4','#f6d98e','#a9dcc8','#a3cbe3','#e9a28c'],tg:[['grid','Griglia simmetria']]},
+ {id:'giallo',name:'Giallo ’70',sub:'Mario Bava · 2.35',ar:2.35,arl:'2.35',long:1920,sw:['#1f3fd6','#13c45a','#0c0a1a','#d8142a','#8a2be2'],tg:[['luci','Luci']]},
+ {id:'eastman',name:'Eastman Color',sub:'Kodak anni ’50–’70 · 1.66',ar:1.66,arl:'1.66',long:1920,sw:['#c2502e','#6f7a3c','#9cc3d6','#e3b48f','#3b2a24'],tg:[['fade','Copia sbiadita']]},
+ {id:'pastello',name:'Pastello',sub:'Wes Anderson · 1.85',ar:1.85,arl:'1.85',long:1920,sw:['#f2b5c4','#f6d98e','#a9dcc8','#a3cbe3','#e9a28c'],tg:[['grid','Griglia simmetria']]},
  {id:'minidv',name:'MiniDV',sub:'Videocamera 2003 · 4:3',ar:4/3,arl:'4:3',long:960,sw:['#5f84ad','#cfdbe6','#d8432f','#27323f','#9fb7a0'],tg:[['osd','REC e data']]},
  {id:'super8',name:'Super 8',sub:'Pellicola · Kodachrome',ar:4/3,arl:'4:3',long:960,sw:['#e3a03a','#b04f27','#6a8c6c','#f1dcae','#4a3226'],tg:[['f18','18 fps'],['proj','Rumore proiettore']]}
 ];
 let saved={};try{saved=JSON.parse(localStorage.getItem('cinecamera.v1'))||{}}catch(e){}
 const OLD=['giallo','pastello','minidv','super8'],fxId=saved.fxId||OLD[saved.fx|0]||'giallo';
-const GELS=[{n:'ciano e rosso',a:[.3,.85,1],b:[1,.08,.12]},{n:'verde e magenta',a:[.25,1,.45],b:[1,.15,.75]},{n:'blu e ambra',a:[.25,.42,1],b:[1,.55,.12]}];
+const GELS=[{n:'blu, verde e rosso',a:[.2,.35,1],b:[.15,1,.4],c:[1,.1,.12]},{n:'magenta e turchese',a:[.3,.2,1],b:[.1,.95,.85],c:[1,.1,.65]},
+ {n:'verde, rosso e viola',a:[.55,.15,1],b:[.2,1,.35],c:[1,.12,.1]},{n:'turchese e rosso',a:[.15,.3,1],b:[.2,.85,1],c:[1,.06,.2]}];
 const st={fx:Math.max(0,FX.findIndex(f=>f.id===fxId)),k:saved.k??100,format:saved.format||'cinema',audio:saved.audio??true,pn:saved.pn??true,lens:saved.lens||null,
- tg:Object.assign({gelp:saved.tg&&saved.tg.gel===false?3:0,fade:false,grid:true,osd:true,proj:false,f18:false},saved.tg||{})};
+ tg:Object.assign({luci:0,fade:false,grid:true,osd:true,proj:false,f18:false},saved.tg||{})};
 const save=()=>{st.fxId=FX[st.fx].id;try{localStorage.setItem('cinecamera.v1',JSON.stringify(st))}catch(e){}};
 
 /* ---------- shaders ---------- */
@@ -201,7 +202,7 @@ uniform sampler2D T,P,O;
 uniform vec2 R,V;
 uniform vec4 C;
 uniform float M,t,F,K,A;
-uniform vec3 G1,G2;
+uniform vec3 G0,G1,G2;
 float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
 vec2 S(vec2 u){u=clamp(u,.0005,.9995);u.x=mix(u.x,1.-u.x,M);return C.xy+u*C.zw;}
 vec3 tx(vec2 u){return texture2D(T,S(u)).rgb;}
@@ -218,34 +219,42 @@ vec2 G(){return gl_FragCoord.xy*(720./min(R.x,R.y));}
 #define AN(a) {float q_=hd(s.x,a);if(abs(q_)<abs(bd))bd=q_;}
 `;
 const FS={
-/* Giallo '70: luce a chiave colorata da due gelatine (una per lato), neri d'inchiostro, colori pieni sugli oggetti già colorati */
-giallo:`void main(){
+/* Giallo '70 alla Bava: chiave bassa, ombre come un vuoto, piu luci colorate nella stessa inquadratura senza una fonte visibile:
+   una base fredda nelle zone in ombra (G0) e due pozze di colore irregolari che si spostano piano (G1, G2). Primari profondi sugli oggetti. */
+giallo:`vec3 sn(vec3 g){float m=min(min(g.r,g.g),g.b);g=max(g-m*.85,0.);return g/max(max(g.r,g.g),max(g.b,.001));}
+void main(){
 float k1=min(K,1.);
 vec2 u=v+(vec2(h(F*1.31),h(F*2.17))-.5)*vec2(.0008,.0014)*K;
-vec2 d=u-.5;float ca=.003*K;
+vec2 d=u-.5;float ca=.0028*K;
 vec3 o=vec3(tx(u+d*ca).r,tx(u).g,tx(u-d*ca).b);
-vec3 b=vec3(0.);vec2 r=vec2(R.y/R.x,1.)*.014;
-for(int i=0;i<8;i++){float a=float(i)*.785398;b+=max(tx(u+vec2(cos(a),sin(a))*r)-.55,0.);}
-b*=.125;
+vec3 b=vec3(0.);vec2 r=vec2(R.y/R.x,1.);
+for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 w=vec2(cos(a),sin(a))*r;b+=max(tx(u+w*.011)-.55,0.)+max(tx(u+w*.026)-.6,0.)*.7;}
+b*=.075;
 float l=L(o);
-float lc=pow(smoothstep(.07,.95,l),1.45+.4*K);
-vec3 ch=o-vec3(l);
-float s=max(max(o.r,o.g),o.b)-min(min(o.r,o.g),o.b);
-vec3 rich=clamp(vec3(lc)+ch*(1.6+.8*K)*(.35+lc),0.,1.);
-float gp=dot(d,vec2(.944,-.33))+.5+.06*sin(t*.35)+.025*sin(t*1.1+u.y*4.);
-gp+=.14*(n2(u*vec2(2.2,1.6)+vec2(t*.04,0.))-.5);
-vec3 gel=mix(G1,G2,smoothstep(.5,.8,gp));
-float mn=min(min(gel.r,gel.g),gel.b);gel=max(gel-mn*.85,0.);gel/=max(max(gel.r,gel.g),max(gel.b,.001));
-vec3 lit=gel*lc*1.6;
-lit=mix(lit,mix(gel,vec3(1.),.5)*1.05,smoothstep(.7,1.,lc)*.75);
-float keep=smoothstep(.2,.6,s)*.75;
-vec3 gc=mix(lit,rich*mix(vec3(1.),gel*1.4,.3),keep);
-vec3 c=mix(rich,gc,A);
-c+=vec3(.008,.01,.04)*(1.-smoothstep(0.,.25,lc))*k1;
-c+=vec3(.015,.03,.13)*smoothstep(.0,.12,l)*(1.-smoothstep(.12,.4,lc))*A*k1;
-c+=b*mix(vec3(1.,.35,.2),gel,A*.7)*1.3*K;
+float lc=pow(smoothstep(.06,.95,l),1.5+.4*K);
+vec3 s=hsv(o);float bd=1.;
+AN(.0)AN(.33)AN(.62)AN(.84)
+s.x=fract(s.x+bd*.35*K);s.y=clamp(s.y*(1.+.7*K),0.,1.);
+vec3 pc=rgb(vec3(s.x,s.y,1.));vec3 ch=pc-vec3(L(pc));
+float sat=s.y*smoothstep(.04,.2,l);
+vec3 rich=clamp(vec3(lc)+ch*sat*(1.1+.5*K)*(.3+lc),0.,1.);
+float n1=n2(u*vec2(1.7,1.3)+vec2(.3,1.7)+t*vec2(.031,.017));
+float n3=n2(u*vec2(1.4,1.9)+vec2(5.1,2.3)-t*vec2(.023,.029));
+float cb=.12*(.5-length(d*vec2(R.x/R.y,1.)));
+float pa=smoothstep(.5,.74,n1+.24*(.5-u.x)+.06+cb);
+float pb=smoothstep(.52,.76,n3+.24*(u.x-.5)+.04+cb)*(1.-.55*pa);
+vec3 g0=sn(G0);
+vec3 lt=g0*.5*(1.-.75*max(pa,pb))+sn(G1)*pa+sn(G2)*pb;
+lt=mix(g0*.42,lt,smoothstep(.06,.38,lc));
+float lm=max(max(lt.r,lt.g),lt.b);
+lt=mix(lt,mix(lt,vec3(lm),.5),smoothstep(.7,1.,lc)*.8);
+vec3 lit=lt*lc*1.75;
+float keep=smoothstep(.25,.65,sat)*.7;
+vec3 c=mix(rich,mix(lit,rich*mix(vec3(1.),lt*1.4,.3),keep),A);
+c=mix(c,g0*.025,(1.-smoothstep(0.,.1,lc))*.6*k1);
+c+=b*mix(vec3(1.,.4,.25),lt,A*.75)*1.2*K;
 c=mix(o,c,k1);
-c*=mix(1.,vg(u,.65),k1);
+c*=mix(1.,vg(u,.6),k1);
 vec2 p=G();
 float gr=h(p+fract(F*.1234)*977.)+h(p*1.13+fract(F*.731)*311.)-1.;
 c+=gr*.05*K*(.3+.7*(1.-abs(L(c)*2.-1.)));
@@ -405,7 +414,7 @@ let liveOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&wind
 
 let mode='demo',facing='environment',vStream=null,aTrack=null,mirror=false,clipURL=null,clipName='',clipDate=Date.now();
 let rec=null,chunks=[],recording=false,recT0=0,recWall=0,busy=false,cancelled=false,result=null,lock=false;
-let lenses=[],zoomLv=[],curDev='',canFlip=false,zCap=null,zoom=1;
+let lenses=[],zoomLv=[],curDev='',canFlip=false,zCap=null,zoom=1,fpsFloor=true;
 const t0=Date.now();
 
 function drawDemo(t){
@@ -448,7 +457,7 @@ function initGL(){
  const vs=shd(gl.VERTEX_SHADER,VS);
  for(const f of FX){const p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,shd(gl.FRAGMENT_SHADER,HDR+FS[f.id]));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))console.error('link '+f.id,gl.getProgramInfoLog(p));
-  const u={};for(const n of 'T P O R V C M t F K A G1 G2'.split(' '))u[n]=gl.getUniformLocation(p,n);progs[f.id]={p,u}}
+  const u={};for(const n of 'T P O R V C M t F K A G0 G1 G2'.split(' '))u[n]=gl.getUniformLocation(p,n);progs[f.id]={p,u}}
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
  tex=[mkTex([0,0,0,255]),mkTex([0,0,0,255])];otex=mkTex([0,0,0,0]);tdim=[[0,0],[0,0]];
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
@@ -543,8 +552,8 @@ function loop(now){
  const dv=576/Math.min(W,H);
  gl.uniform2f(u.R,W,H);gl.uniform2f(u.V,W*dv*.9375,H*dv);gl.uniform4f(u.C,crop[0],crop[1],crop[2],crop[3]);
  gl.uniform1f(u.M,mirror?1:0);gl.uniform1f(u.t,clock%600);gl.uniform1f(u.F,fx.id==='super8'&&st.tg.f18?last18%10007:frameNo);gl.uniform1f(u.K,st.k/100);
- gl.uniform1f(u.A,fx.id==='giallo'?(st.tg.gelp<3?1:0):fx.id==='eastman'?(st.tg.fade?1:0):fx.id==='super8'?(st.format==='cinema'?1:0):0);
- const gp=GELS[st.tg.gelp%3];gl.uniform3fv(u.G1,gp.a);gl.uniform3fv(u.G2,gp.b);
+ gl.uniform1f(u.A,fx.id==='giallo'?(st.tg.luci<4?1:0):fx.id==='eastman'?(st.tg.fade?1:0):fx.id==='super8'?(st.format==='cinema'?1:0):0);
+ const gp=GELS[st.tg.luci%4];gl.uniform3fv(u.G0,gp.a);gl.uniform3fv(u.G1,gp.b);gl.uniform3fv(u.G2,gp.c);
  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
 
@@ -576,7 +585,7 @@ function audioTrack(){
 
 /* ---------- recording ---------- */
 function pickMime(){
- for(const m of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4;codecs=avc1.42E01E,opus','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])
+ for(const m of ['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4;codecs=avc1.42E01E,opus','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])
   try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}
  return '';
 }
@@ -585,7 +594,7 @@ function startRec(done){
  let s;
  try{s=cv.captureStream(30)}catch(e){done(null);return}
  const at=audioTrack();if(at)s.addTrack(at);
- const mime=pickMime(),o={videoBitsPerSecond:6e6};if(mime)o.mimeType=mime;
+ const mime=pickMime(),o={videoBitsPerSecond:Math.max(W,H)>=1600?12e6:6e6};if(mime)o.mimeType=mime;
  try{rec=new MediaRecorder(s,o)}catch(e){try{rec=new MediaRecorder(s)}catch(e2){done(null);return}}
  chunks=[];const a=performance.now(),r=rec;
  r.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
@@ -629,16 +638,17 @@ function stopVideo(){if(vStream){vStream.getTracks().forEach(x=>x.stop());vStrea
 function stopAll(){stopVideo();lv.srcObject=null;if(aTrack){aTrack.stop();aTrack=null}if(micNode){try{micNode.disconnect()}catch(e){}micNode=null}}
 let starting=false;
 async function startLive(dev){
- if(!liveOK||starting)return false;starting=true;
+ if(!liveOK||starting)return false;starting=true;ui();
  try{let r=await liveOn(dev);for(let i=0;i<3&&typeof r==='string';i++)r=await liveOn(r||undefined);return r!==false}
  finally{starting=false;ui()}
 }
 async function liveOn(dev){
  ensureAudio();
- const vc={width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}};
+ const vc={width:{ideal:1920},height:{ideal:1080},frameRate:{min:24,ideal:30}};
  if(dev)vc.deviceId={exact:dev};else vc.facingMode={ideal:facing};
  stopVideo();
- const needA=!aTrack||aTrack.readyState==='ended',gum=c=>navigator.mediaDevices.getUserMedia(c);
+ const needA=!aTrack||aTrack.readyState==='ended',gum0=c=>navigator.mediaDevices.getUserMedia(c);
+ const gum=async c=>{try{return await gum0(c)}catch(e){if(e&&e.name==='OverconstrainedError'&&c.video&&c.video.frameRate&&c.video.frameRate.min){fpsFloor=false;return gum0(Object.assign({},c,{video:Object.assign({},c.video,{frameRate:{ideal:30}})}))}throw e}};
  let s=null;
  try{s=await gum({video:vc,audio:needA?{echoCancellation:false,noiseSuppression:false,autoGainControl:false}:false})}
  catch(e){if(dev){st.lens=null;save();return ''}if(needA)try{s=await gum({video:vc})}catch(e2){}}
@@ -660,7 +670,7 @@ async function liveOn(dev){
  }
  wake();renderLens();return true;
 }
-const LK={uw:0,w:1,t:2,'?':3};
+const LK={uw:0,w:1,t:2,'?':3},mainL=()=>lenses.find(l=>l.k==='w'),hasT=()=>lenses.some(l=>l.k==='t');
 async function scanLenses(){
  let d=[];try{d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='videoinput'&&x.deviceId)}catch(e){}
  const front=l=>/front|anterior|frontal|user|selfie|facing front/i.test(l),virt=l=>/dual|triple|doppia|tripla|duale/i.test(l);
@@ -668,25 +678,32 @@ async function scanLenses(){
  canFlip=d.some(x=>front(x.label))&&back.length>0||(d.length>1&&!d.some(x=>x.label));
  let ph=back.filter(x=>!virt(x.label));if(!ph.length)ph=back;
  lenses=ph.map(x=>({id:x.deviceId,label:x.label,k:/ultra|grandang/i.test(x.label)?'uw':/tele/i.test(x.label)?'t':/back camera|rear camera|fotocamera posteriore|posteriore$/i.test(x.label)?'w':'?'}));
+ const cnum=l=>{const m=/camera2?\s*(\d+)/i.exec(l.label);return m?+m[1]:99};
+ if(lenses.length>1&&lenses.every(l=>/^camera2?\s*\d+/i.test(l.label)))[...lenses].sort((a,b)=>cnum(a)-cnum(b)).forEach((l,i)=>l.k=i===0?'w':i===1?'uw':'?');
  lenses.sort((a,b)=>LK[a.k]-LK[b.k]);
- let n=0;lenses.forEach(l=>l.name=l.k==='uw'?'0,5×':l.k==='w'?'1×':l.k==='t'?'Tele':'Ott. '+(++n));
+ let n=0;lenses.forEach(l=>l.name=l.k==='uw'?(AND?'0,6×':'0,5×'):l.k==='w'?'1×':l.k==='t'?'Tele':'Ott. '+(++n));
  zoomLv=[];
  if(lenses.length<2&&zCap){zoomLv=[...new Set([zCap.min<1?Math.round(zCap.min*10)/10:null,1,2,3,5].filter(v=>v!=null&&v>=zCap.min&&v<=zCap.max))];if(zoomLv.length<2)zoomLv=[]}
 }
 function renderLens(){
  let h='';
  if(mode==='live'&&facing!=='user'){
-  if(lenses.length>1)h=lenses.map((l,i)=>`<button data-i="${i}" aria-pressed="${l.id===curDev}" aria-label="Ottica ${l.name}">${l.name}</button>`).join('');
+  if(lenses.length>1){
+   h=lenses.map((l,i)=>`<button data-i="${i}" aria-pressed="${l.id===curDev&&(l.k!=='w'||hasT()||Math.abs(zoom-1)<.05)}" aria-label="Ottica ${l.name}">${l.name}</button>`).join('');
+   if(mainL()&&!hasT())h+=`<button data-z3="1" aria-pressed="${curDev===mainL().id&&Math.abs(zoom-3)<.1}" aria-label="Zoom 3×">3×</button>`;
+  }
   else if(zoomLv.length)h=zoomLv.map(z=>`<button data-z="${z}" aria-pressed="${Math.abs(z-zoom)<.05}" aria-label="Zoom ${fmtZ(z)}">${fmtZ(z)}</button>`).join('');
  }
- if(mode==='live'&&Math.abs(zoom-1)>.05&&!zoomLv.some(z=>Math.abs(z-zoom)<.05))h+=`<button class="zr" data-r="1" aria-label="Torna a 1×">${fmtZ(zoom)}</button>`;
+ if(mode==='live'&&Math.abs(zoom-1)>.05&&!zoomLv.some(z=>Math.abs(z-zoom)<.05)&&!(lenses.length>1&&!hasT()&&Math.abs(zoom-3)<.1))h+=`<button class="zr" data-r="1" aria-label="Torna a 1×">${fmtZ(zoom)}</button>`;
  if(lensEl.innerHTML!==h)lensEl.innerHTML=h;lensEl.hidden=!h;
 }
 lensEl.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;e.stopPropagation();
  if(b.dataset.r){setZoom(1,true);return}
  if(b.dataset.z){setZoom(+b.dataset.z,true);return}
- const l=lenses[+b.dataset.i];if(!l||l.id===curDev||starting)return;
+ if(b.dataset.z3){const m=mainL();if(!m||starting)return;if(curDev!==m.id){st.lens={id:m.id,label:m.label};save();await startLive(m.id)}setZoom(3,true);return}
+ const l=lenses[+b.dataset.i];if(!l||starting)return;
+ if(l.id===curDev){setZoom(1,true);return}
  st.lens={id:l.id,label:l.label};save();
  if(!await startLive(l.id)||curDev!==l.id)toast('Questa ottica non è disponibile');
 });
@@ -771,7 +788,7 @@ function ui(){
  fxEl.querySelectorAll('.cd').forEach((b,i)=>{b.setAttribute('aria-pressed',i===st.fx);b.disabled=lockUI&&i!==st.fx});
  for(const b of $('#fmt').children){b.setAttribute('aria-pressed',b.dataset.f===st.format);b.disabled=lockUI;if(b.dataset.f==='cinema')b.textContent='Cinema '+fx.arl}
  const aud=mode==='live'?'Microfono':'Audio';
- tgEl.innerHTML=[['audio',aud,st.audio],...fx.tg.map(([k,l])=>k==='gelp'?[k,st.tg.gelp<3?'Gelatine: '+GELS[st.tg.gelp].n:'Gelatine spente',st.tg.gelp<3]:[k,l,st.tg[k]])].map(([k,l,on])=>`<button class="ch" data-k="${k}" aria-pressed="${!!on}">${l}</button>`).join('');
+ tgEl.innerHTML=[['audio',aud,st.audio],...fx.tg.map(([k,l])=>k==='luci'?[k,st.tg.luci<4?'Luci: '+GELS[st.tg.luci].n:'Luci spente',st.tg.luci<4]:[k,l,st.tg[k]])].map(([k,l,on])=>`<button class="ch" data-k="${k}" aria-pressed="${!!on}">${l}</button>`).join('');
  kIn.value=st.k;kOut.textContent=st.k+'%';
  go.className=mode==='clip'?'exp':recording?'stop':'';
  gol.textContent=mode==='clip'?'Esporta':mode==='live'?(recording?'Stop':'Rec'):liveOK?'Accendi':'Gira';
@@ -791,10 +808,10 @@ fxEl.addEventListener('click',e=>{const b=e.target.closest('.cd');if(b)pickFx(+b
 fxEl.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();pickFx((st.fx+(e.key==='ArrowRight'?1:FX.length-1))%FX.length);const b=fxEl.children[st.fx];b.focus();b.scrollIntoView({block:'nearest',inline:'nearest'})});
 $('#fmt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||lock)return;st.format=b.dataset.f;save();dirty=true;ui()});
 kIn.addEventListener('input',()=>{st.k=+kIn.value;kOut.textContent=st.k+'%';dirty=true;save()});
-tgEl.addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b)return;const k=b.dataset.k;if(k==='audio')st.audio=!st.audio;else if(k==='gelp')st.tg.gelp=(st.tg.gelp+1)%4;else st.tg[k]=!st.tg[k];save();updateGains();dirty=true;osdKey='';last18=-1;ui()});
+tgEl.addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b)return;const k=b.dataset.k;if(k==='audio')st.audio=!st.audio;else if(k==='luci')st.tg.luci=(st.tg.luci+1)%5;else st.tg[k]=!st.tg[k];save();updateGains();dirty=true;osdKey='';last18=-1;ui()});
 roll.onclick=()=>froll.click();
 pt.onclick=()=>{st.pn=!st.pn;save();ui()};
-go.onclick=()=>{if(mode==='demo'){if(liveOK)startLive();else fcam.click()}else if(mode==='clip')exportClip();else toggleRec()};
+go.onclick=()=>{if(starting)return;if(mode==='demo'){if(liveOK)startLive();else fcam.click()}else if(mode==='clip')exportClip();else toggleRec()};
 alt.onclick=()=>{if(mode!=='live'){fcam.click();return}facing=facing==='user'?'environment':'user';zoom=1;startLive()};
 xb.onclick=e=>{e.stopPropagation();closeMode()};
 cv.onclick=()=>{if(mode!=='clip'||busy)return;if(cvid.paused)cvid.play().catch(()=>{});else cvid.pause()};
