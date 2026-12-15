@@ -19,6 +19,8 @@ Quando ti mando una versione nuova basta ricaricare **index.html** con **Add fil
 - **0,5× · 1× · Tele**: scelgono l'ottica. Funzionano anche mentre stai girando.
 - **Due dita sul mirino** per lo zoom. **Doppio tocco** per tornare a 1×.
 - **Gira camera** passa alla fotocamera frontale.
+- **Giallo ’70**: tocca **Gelatine** per cambiare le luci colorate (ciano e rosso, verde e magenta, blu e ambra) o spegnerle.
+- **Eastman Color**: **Copia sbiadita** imita una vecchia copia da proiezione virata al rosa.
 - **In orizzontale** i comandi vanno sulla destra. **Effetti** nasconde il pannello e lascia più spazio al mirino.
 - **Salva video**: su iPhone si apre il menu di condivisione, scegli **Salva video**. Su Android il video va in Download e lo trovi nella Galleria.
 - Per girare in orizzontale su iPhone, togli il blocco della rotazione dal Centro di Controllo.
